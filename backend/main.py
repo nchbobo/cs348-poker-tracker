@@ -1,8 +1,12 @@
+from typing import Optional
+
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import SessionLocal, engine, Base, Location, GameType, Session as DatabaseSession
 from fastapi.middleware.cors import CORSMiddleware
 import schemas
+
+from datetime import date
 
 app = FastAPI()
 
@@ -74,3 +78,28 @@ def delete_session(session_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return {"message": "Session deleted"}
+
+
+@app.get("/sessions", response_model=list[schemas.Session])
+def get_sessions(
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
+    location_id: Optional[int] = None, 
+    game_id: Optional[int] = None, 
+    db: Session = Depends(get_db)):
+
+    query = db.query(DatabaseSession)
+
+    if start_date:
+        query = query.filter(DatabaseSession.date >= start_date)
+
+    if end_date:
+        query = query.filter(DatabaseSession.date <= end_date)
+
+    if location_id:
+        query = query.filter(DatabaseSession.location_id == location_id)
+
+    if game_id:
+        query = query.filter(DatabaseSession.game_id == game_id)
+
+    return query.all()

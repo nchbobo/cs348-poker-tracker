@@ -37,7 +37,6 @@ class Session(Base):
     
     buy_in = Column(Numeric(10, 2), nullable=False)
     cash_out = Column(Numeric(10, 2), nullable=False)
-    profit = Column(Numeric(10, 2))
 
     location = relationship("Location")
     game_type = relationship("GameType")

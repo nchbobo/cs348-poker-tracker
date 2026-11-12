@@ -8,6 +8,12 @@ function App() {
   const [sessions, setSessions] = useState([]);
   const [editingSessionId, setEditingSessionId] = useState(null);
 
+  const [locationFilter, setLocationFilter] = useState('');
+  const [gameFilter, setGameFilter] = useState('');
+  const [startDateFilter, setStartDateFilter] = useState('');
+  const [endDateFilter, setEndDateFilter] = useState('');
+  
+
 
   const [formData, setFormData] = useState({
     location_id: '',
@@ -32,11 +38,30 @@ function App() {
   }, []);
 
   const fetchSessions = () => {
-    fetch('http://localhost:8000/sessions')
+    const parameters = new URLSearchParams();
+    
+    if (locationFilter) {
+      parameters.append("location_id", locationFilter)
+    }
+    if (gameFilter) {
+      parameters.append("game_id", gameFilter)
+    }
+    if (startDateFilter) {
+      parameters.append("start_date", startDateFilter)
+    }
+    if (endDateFilter) {
+      parameters.append("end_date", endDateFilter)
+    }
+
+    fetch(`http://localhost:8000/sessions?${parameters.toString()}`)
       .then(res => res.json())
       .then(data => setSessions(data))
       .catch(error => console.error("Error fetching game sessions:", error))
   }
+
+  useEffect(() => {
+    fetchSessions();
+  }, [locationFilter, gameFilter, startDateFilter, endDateFilter])
 
 
   const submitForm = async (e) => {
@@ -83,6 +108,12 @@ function App() {
     return game ? game.name : '';
   }
 
+  const getGameBlinds = (id) =>{
+    const game = gameTypes.find(g => g.game_id === id)
+
+    return game ? game.blinds : '';
+  }
+
   const deleteSession = async (session) => {
     await fetch(`http://localhost:8000/sessions/${session.session_id}`, {
       method: 'DELETE'
@@ -103,6 +134,11 @@ function App() {
 
     setEditingSessionId(session.session_id);
   }
+
+
+  const totalBuyIn = sessions.reduce((sum, session) => sum + parseFloat(session.buy_in), 0);
+  const totalCashOut = sessions.reduce((sum, session) => sum + parseFloat(session.cash_out), 0);
+  const totalProfit = totalCashOut - totalBuyIn
 
 
   return (
@@ -160,6 +196,62 @@ function App() {
         </form>
       </div>
 
+
+      <div>
+        <h1>Session Filters</h1>
+
+        <select
+          value={locationFilter}
+          onChange={(e) => setLocationFilter(e.target.value)}
+        >
+          <option value="">All Locations</option>
+          {locations.map(loc => (
+            <option
+              key={`filter-loc-${loc.location_id}`}
+              value={loc.location_id}
+            >
+              {loc.name}
+            </option>
+          ))}
+        </select>
+        
+
+        <div>
+          <h1>Statistics</h1>
+          <p>Sessions in Filter: {sessions.length}</p>
+          <p>Net Profit: ${totalProfit}</p>
+        </div>
+
+        <select
+          value={gameFilter}
+          onChange={(e) => setGameFilter(e.target.value)}
+        >
+          <option value="">All Games</option>
+          {gameTypes.map(game => (
+            <option
+              key={`filter-game-${game.game_id}`}
+              value={game.game_id}
+            >
+              {game.name} ({game.blinds})
+            </option>
+          ))}
+        </select>
+
+        <input
+          type="date"
+          value={startDateFilter}
+          onChange={(e) => setStartDateFilter(e.target.value)}
+        />
+
+
+        <input
+          type="date"
+          value={endDateFilter}
+          onChange={(e) => setEndDateFilter(e.target.value)}
+        />
+      </div>
+
+
       <h1>Sessions</h1>
       <table>
         <thead>
@@ -178,7 +270,7 @@ function App() {
             <tr key={session.session_id}>
               <td>{session.date}</td>
               <td>{getLocation(session.location_id)}</td>
-              <td>{getGameName(session.game_id)}</td>
+              <td>{getGameName(session.game_id)} ({getGameBlinds(session.game_id)})</td>
               <td>${session.buy_in}</td>
               <td>${session.cash_out}</td>
               <td>

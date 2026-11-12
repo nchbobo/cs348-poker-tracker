@@ -6,6 +6,7 @@ function App() {
   const [locations, setLocations] = useState([]);
   const [gameTypes, setGameTypes] = useState([]);
   const [sessions, setSessions] = useState([]);
+  const [editingSessionId, setEditingSessionId] = useState(null);
 
 
   const [formData, setFormData] = useState({
@@ -41,13 +42,66 @@ function App() {
   const submitForm = async (e) => {
     e.preventDefault()
 
-    await fetch('http://localhost:8000/sessions', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(formData)
-    })
+    if (editingSessionId) {
+    await fetch(`http://localhost:8000/sessions/${editingSessionId}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(formData)
+      })
+    }
+    else {
+      await fetch('http://localhost:8000/sessions', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(formData)
+      })
+
+    }
+
 
     fetchSessions()
+    setEditingSessionId(null);
+    setFormData({
+      location_id: '',
+      game_id: '',
+      date: '',
+      buy_in: '',
+      cash_out: ''
+    })
+    
+  }
+
+  const getLocation = (id) => {
+    const location = locations.find(loc => loc.location_id === id);
+
+    return location ? location.name : '';
+  }
+
+  const getGameName = (id) =>{
+    const game = gameTypes.find(g => g.game_id === id)
+
+    return game ? game.name : '';
+  }
+
+  const deleteSession = async (session) => {
+    await fetch(`http://localhost:8000/sessions/${session.session_id}`, {
+      method: 'DELETE'
+    });
+
+    fetchSessions()
+  }
+
+
+  const editSession = (session) => {
+    setFormData({
+      location_id: session.location_id,
+      game_id: session.game_id,
+      date: session.date,
+      buy_in: session.buy_in,
+      cash_out: session.cash_out
+    });
+
+    setEditingSessionId(session.session_id);
   }
 
 
@@ -102,7 +156,7 @@ function App() {
             placeholder="Cash Out Amount"
             onChange={(e) => setFormData({...formData, cash_out: e.target.value})} required/>
 
-            <button type="submit">Add Session</button>
+            <button type="submit">{editingSessionId ? "Update Session" : "Add Session"}</button>
         </form>
       </div>
 
@@ -115,6 +169,7 @@ function App() {
             <th>Game</th>
             <th>Buy In</th>
             <th>Cash Out</th>
+            <th>Modify Session</th>
           </tr>
         </thead>
 
@@ -122,10 +177,14 @@ function App() {
           {sessions.map(session => (
             <tr key={session.session_id}>
               <td>{session.date}</td>
-              <td>{session.location_id}</td>
-              <td>{session.game_id}</td>
-              <td>{session.buy_in}</td>
-              <td>{session.cash_out}</td>
+              <td>{getLocation(session.location_id)}</td>
+              <td>{getGameName(session.game_id)}</td>
+              <td>${session.buy_in}</td>
+              <td>${session.cash_out}</td>
+              <td>
+                <button onClick={() => editSession(session)}>Edit</button>
+                <button onClick={() => deleteSession(session)}>Delete</button>
+              </td>
             </tr>
           ))}
         </tbody>

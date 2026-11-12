@@ -57,7 +57,9 @@ def update_session(session_id: int, session_update: schemas.SessionUpdate, db: S
     if not db_session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-
+    db_session.location_id = session_update.location_id
+    db_session.game_id = session_update.game_id
+    db_session.date = session_update.date
     db_session.buy_in = session_update.buy_in
     db_session.cash_out = session_update.cash_out
 

@@ -33,8 +33,6 @@ function App() {
       .then(response => response.json())
       .then(data => setGameTypes(data))
       .catch(error => console.error("Error fetching game types:", error))
-
-      fetchSessions()
   }, []);
 
   const fetchSessions = () => {
@@ -83,7 +81,6 @@ function App() {
 
     }
 
-
     fetchSessions()
     setEditingSessionId(null);
     setFormData({
@@ -93,7 +90,6 @@ function App() {
       buy_in: '',
       cash_out: ''
     })
-    
   }
 
   const getLocation = (id) => {
@@ -148,7 +144,7 @@ function App() {
         <form onSubmit={submitForm}>  
           <select
             value={formData.location_id}
-            onChange={(e) => setFormData({...formData, location_id: e.target.value})}
+            onChange={(e) => setFormData({...formData, location_id: e.target.value})} required
           >
             <option value="">Location</option>
 
@@ -161,7 +157,7 @@ function App() {
 
           <select
             value={formData.game_id}
-            onChange={(e) => setFormData({...formData, game_id: e.target.value})}
+            onChange={(e) => setFormData({...formData, game_id: e.target.value})} required
           >
             <option value="">Game Type</option>
 
@@ -214,13 +210,6 @@ function App() {
             </option>
           ))}
         </select>
-        
-
-        <div>
-          <h1>Statistics</h1>
-          <p>Sessions in Filter: {sessions.length}</p>
-          <p>Net Profit: ${totalProfit}</p>
-        </div>
 
         <select
           value={gameFilter}
@@ -250,6 +239,13 @@ function App() {
           onChange={(e) => setEndDateFilter(e.target.value)}
         />
       </div>
+
+
+      <div>
+          <h1>Statistics</h1>
+          <p>Sessions in Filter: {sessions.length}</p>
+          <p>Net Profit: ${totalProfit.toFixed(2)}</p>
+        </div>
 
 
       <h1>Sessions</h1>

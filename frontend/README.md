@@ -1,16 +1,64 @@
-# React + Vite
+# Poker Tracker - CS348 Project (Stage 2)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Author:** John Ong
+**Course:** CS348 
 
-Currently, two official plugins are available:
+## Project Description
+Poker Tracker is a database-backed web application designed to help poker players log, manage, and analyze their poker sessions. The application allows users to record where they played, what game type and stakes they played, and their financial results (buy-in vs. cash-out). 
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+* **Frontend:** React.js, Vite
+* **Backend:** Python, FastAPI, SQLAlchemy
+* **Database:** MySQL
 
-## React Compiler
+## Setup Instructions
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. Database Setup
+1. Open MySQL Workbench or your preferred database tool.
+2. Run the provided `schema.sql` file to build the `poker_tracker` database and tables.
+3. Run the provided `initial_data.sql` file to populate the database with seed data for locations, game types, and sample sessions.
 
-## Expanding the Oxlint configuration
+### 2. Backend Setup (FastAPI)
+1. Navigate to the backend directory.
+2. Create a virtual environment and install the dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Create a `.env` file in the root backend directory and add your MySQL connection string:
+   ```env
+   DATABASE_URL="mysql+pymysql://<username>:<password>@localhost/poker_tracker"
+   ```
+4. Start the backend server:
+   ```bash
+   uvicorn main:app --reload
+   ```
+   *The API will run on `http://localhost:8000`*
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### 3. Frontend Setup (React)
+1. Navigate to the frontend directory.
+2. Install the Node modules:
+   ```bash
+   npm install
+   ```
+3. Start the Vite development server:
+   ```bash
+   npm run dev
+   ```
+   *The application will run on `http://localhost:5173`*
+
+---
+
+## AI Usage
+
+**Which AI tools were used:** 
+* Google Gemini
+
+**What tasks the AI assisted with:**
+* **Frontend Debugging:** Assisted with fixing React state rendering issues, specifically preventing fatal crashes when rendering data before the initial `useEffect` fetches had completed.
+* **Syntax Help:** Provided quick reference and structural guidance for React and Python syntax.
+* **Troubleshooting:** Helped troubleshoot and resolve application startup issues.
+* **Documentation:** Assisted in formatting and structuring this README file.
+
+**How I verified and modified the AI-generated output:**
+* **Verification:** I manually tested all implemented code by monitoring API requests and responses using the browser's Network tab to ensure the frontend and backend were communicating correctly. 
+* **Modification:** I primarily utilized small AI-generated snippets and adapted them to fit my existing codebase. Rather than strictly copying and pasting, I treated the AI's output as examples, ensuring I fully understood the logic and functionality of every line before integrating it into my project.

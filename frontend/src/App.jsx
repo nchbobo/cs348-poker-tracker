@@ -26,6 +26,8 @@ function App() {
       .then(response => response.json())
       .then(data => setGameTypes(data))
       .catch(error => console.error("Error fetching game types:", error))
+
+      fetchSessions()
   }, []);
 
   const fetchSessions = () => {
@@ -83,7 +85,7 @@ function App() {
 
           <input 
             type="date" 
-            value="formData.date"
+            value={formData.date}
             onChange={(e) => setFormData({...formData, date: e.target.value})} required/>
 
           <input 
@@ -103,6 +105,31 @@ function App() {
             <button type="submit">Add Session</button>
         </form>
       </div>
+
+      <h1>Sessions</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Game</th>
+            <th>Buy In</th>
+            <th>Cash Out</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {sessions.map(session => (
+            <tr key={session.session_id}>
+              <td>{session.date}</td>
+              <td>{session.location_id}</td>
+              <td>{session.game_id}</td>
+              <td>{session.buy_in}</td>
+              <td>{session.cash_out}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   )
 }

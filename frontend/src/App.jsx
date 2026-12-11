@@ -12,6 +12,8 @@ function App() {
   const [gameFilter, setGameFilter] = useState('');
   const [startDateFilter, setStartDateFilter] = useState('');
   const [endDateFilter, setEndDateFilter] = useState('');
+
+  const [errorMessage, setErrorMessage] = useState('');
   
 
 
@@ -61,24 +63,71 @@ function App() {
     fetchSessions();
   }, [locationFilter, gameFilter, startDateFilter, endDateFilter])
 
+  const sanitizeCashValue = (value) => {
+    const num = Number(value);
+    if (Number.isFinite(num) && num >= 0) {
+      return Number(num.toFixed(2));
+    }
+
+    return null;
+  };
+
+  const sanitizeDate = (value) => {
+    if (typeof value !== "string") {
+      return null;
+    }
+
+    const trimmedDate = value.trim();
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmedDate)) {
+      return trimmedDate;
+    }
+
+    return null;
+  };
+
 
   const submitForm = async (e) => {
     e.preventDefault()
 
+    const sanitizedPayload = {
+      location_id: formData.location_id,
+      game_id: formData.game_id,
+      date: sanitizeDate(formData.date),
+      buy_in: sanitizeCashValue(formData.buy_in),
+      cash_out: sanitizeCashValue(formData.cash_out)
+    };
+
+    if (
+      sanitizedPayload.date == null ||
+      sanitizedPayload.buy_in == null ||
+      sanitizedPayload.cash_out == null
+    ) {
+      setErrorMessage("Invalid Date or negative buyin / cashout values");
+      return;
+    }
+
+    let response;
     if (editingSessionId) {
-    await fetch(`http://localhost:8000/sessions/${editingSessionId}`, {
+      response = await fetch(`http://localhost:8000/sessions/${editingSessionId}`, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(formData)
+        body: JSON.stringify(sanitizedPayload)
       })
     }
     else {
-      await fetch('http://localhost:8000/sessions', {
+      response = await fetch('http://localhost:8000/sessions', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(formData)
+        body: JSON.stringify(sanitizedPayload)
       })
 
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      setErrorMessage(errorData.message || "An error occurred while submitting the form.");
+      return;
     }
 
     fetchSessions()
@@ -90,6 +139,7 @@ function App() {
       buy_in: '',
       cash_out: ''
     })
+    setErrorMessage('');
   }
 
   const getLocation = (id) => {
@@ -141,6 +191,7 @@ function App() {
     <>
       <div>
         <h1>Poker Tracker</h1>
+        {errorMessage && <p style={{color: 'red'}}>{errorMessage}</p>}
         <form onSubmit={submitForm}>  
           <select
             value={formData.location_id}

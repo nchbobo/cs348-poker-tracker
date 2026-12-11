@@ -42,44 +42,66 @@ def get_game_types(db: Session = Depends(get_db)):
 
 @app.post("/sessions", response_model=schemas.Session)
 def create_session(session: schemas.SessionCreate, db: Session = Depends(get_db)):
-    new_session = DatabaseSession(**session.model_dump())
 
-    db.add(new_session)
-    db.commit()
-    db.refresh(new_session)
+    try:
+        new_session = DatabaseSession(**session.model_dump())
 
-    return new_session
+        db.add(new_session)
+        db.commit()
+        db.refresh(new_session)
+
+        return new_session
+    
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 @app.put("/sessions/{session_id}", response_model=schemas.Session)
 def update_session(session_id: int, session_update: schemas.SessionUpdate, db: Session = Depends(get_db)):
-    db_session = db.query(DatabaseSession).filter(DatabaseSession.session_id == session_id).first()
+    try:
+        db_session = db.query(DatabaseSession).filter(DatabaseSession.session_id == session_id).first()
 
-    if not db_session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        if not db_session:
+            raise HTTPException(status_code=404, detail="Session not found")
 
-    db_session.location_id = session_update.location_id
-    db_session.game_id = session_update.game_id
-    db_session.date = session_update.date
-    db_session.buy_in = session_update.buy_in
-    db_session.cash_out = session_update.cash_out
+        db_session.location_id = session_update.location_id
+        db_session.game_id = session_update.game_id
+        db_session.date = session_update.date
+        db_session.buy_in = session_update.buy_in
+        db_session.cash_out = session_update.cash_out
 
-    db.commit()
-    db.refresh(db_session)
+        db.commit()
+        db.refresh(db_session)
 
-    return db_session
+        return db_session
+
+    except HTTPException as e:
+        raise e
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.delete("/sessions/{session_id}")
 def delete_session(session_id: int, db: Session = Depends(get_db)):
-    db_session = db.query(DatabaseSession).filter(DatabaseSession.session_id == session_id).first()
+    try:
+        db_session = db.query(DatabaseSession).filter(DatabaseSession.session_id == session_id).first()
 
-    if not db_session:
-        raise HTTPException(status_code=404, detail="Session not found")
+        if not db_session:
+            raise HTTPException(status_code=404, detail="Session not found")
 
-    db.delete(db_session)
-    db.commit()
+        db.delete(db_session)
+        db.commit()
 
-    return {"message": "Session deleted"}
+        return {"message": "Session deleted"}
+
+    except HTTPException as e:
+        raise e
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.get("/sessions", response_model=list[schemas.Session])

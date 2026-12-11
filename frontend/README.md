@@ -1,4 +1,4 @@
-# Poker Tracker - CS348 Project (Stage 2)
+# Poker Tracker - CS348 Project
 
 **Author:** John Ong
 **Course:** CS348 
@@ -53,6 +53,8 @@ Poker Tracker is a database-backed web application designed to help poker player
 **Which AI tools were used:** 
 * Google Gemini
 
+### Stage 2
+
 **What tasks the AI assisted with:**
 * **Frontend Debugging:** Assisted with fixing React state rendering issues, specifically preventing fatal crashes when rendering data before the initial `useEffect` fetches had completed.
 * **Syntax Help:** Provided quick reference and structural guidance for React and Python syntax.
@@ -62,3 +64,15 @@ Poker Tracker is a database-backed web application designed to help poker player
 **How I verified and modified the AI-generated output:**
 * **Verification:** I manually tested all implemented code by monitoring API requests and responses using the browser's Network tab to ensure the frontend and backend were communicating correctly. 
 * **Modification:** I primarily utilized small AI-generated snippets and adapted them to fit my existing codebase. Rather than strictly copying and pasting, I treated the AI's output as examples, ensuring I fully understood the logic and functionality of every line before integrating it into my project.
+
+### Stage 3
+
+**What tasks the AI assisted with:**
+- **Input Sanitization & Error Display:** Assisted with regex formatting for date validation (`sanitizeDate`) and displaying validation and API error messages in `App.jsx`.
+- **Transaction Error Handling:** Assisted with adding explicit `try`/`except` rollback handling (`db.rollback()`) for write endpoints in `main.py`.
+- **Troubleshooting:** Helped resolve local virtual environment startup issues and an `HTTPException` error-handling bug where `404` responses were being caught as `400` errors.
+- **Documentation:** Assisted in revising and formatting the Stage 3 updates to this README file.
+
+**How I verified and modified the AI-generated output:**
+- **Verification:** I tested invalid and SQL-injection-style payloads in FastAPI's Swagger UI to confirm `422` validation rejections, and verified client-side form checks and error messages directly in the browser.
+- **Modification:** I adapted the AI-generated snippets to fit my existing codebase—integrating the regex and error display into my form submission flow and ensuring `HTTPException` (`404`) errors are re-raised in `update_session` and `delete_session` before reaching the generic rollback handler.

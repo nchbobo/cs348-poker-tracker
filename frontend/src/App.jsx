@@ -126,7 +126,7 @@ function App() {
 
     if (!response.ok) {
       const errorData = await response.json();
-      setErrorMessage(errorData.message || "An error occurred while submitting the form.");
+      setErrorMessage(errorData.detail || "An error occurred while submitting the form.");
       return;
     }
 

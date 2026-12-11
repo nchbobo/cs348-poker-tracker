@@ -29,4 +29,6 @@ CREATE INDEX idx_date ON Sessions(date);
 
 CREATE INDEX idx_location_date ON Sessions(location_id, date);
 
+CREATE INDEX idx_game_date ON Sessions(game_id, date);
+
 CREATE INDEX idx_location_game_date ON Sessions(location_id, game_id, date);

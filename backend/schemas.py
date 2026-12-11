@@ -35,9 +35,8 @@ class SessionCreate(BaseModel):
     buy_in: Decimal
     cash_out: Decimal
 
-class SessionUpdate(BaseModel):
-    buy_in: Decimal
-    cash_out: Decimal
+class SessionUpdate(SessionCreate):
+    pass
 
 
 class Session(SessionCreate):

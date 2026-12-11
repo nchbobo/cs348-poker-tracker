@@ -23,3 +23,10 @@ CREATE TABLE Sessions (
     FOREIGN KEY (location_id) REFERENCES Locations(location_id),
     FOREIGN KEY (game_id) REFERENCES Game_Types(game_id)
 );
+
+
+CREATE INDEX idx_date ON Sessions(date);
+
+CREATE INDEX idx_location_date ON Sessions(location_id, date);
+
+CREATE INDEX idx_location_game_date ON Sessions(location_id, game_id, date);
